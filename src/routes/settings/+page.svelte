@@ -12,6 +12,7 @@
 	import { catalogIndex, refreshCatalogs } from '#lib/client/catalogs.svelte.ts';
 	import Icon from '#lib/components/Icon.svelte';
 	import NotificationSettings from '#lib/components/NotificationSettings.svelte';
+	import { prefs, setShowPriority } from '#lib/client/prefs.svelte.ts';
 	import { APP_NAME } from '#lib/shared/config.ts';
 	import { PROVIDER_LABELS, OSM_ATTRIBUTION } from '#lib/client/provider.ts';
 	import type { Category, ExportFile } from '#lib/shared/types.ts';
@@ -394,6 +395,21 @@
 			/>
 			<button class="btn primary" disabled={!newName.trim()}>Add list</button>
 		</form>
+		<label class="check priority-pref">
+			<input
+				type="checkbox"
+				checked={prefs.showPriority}
+				onchange={(e) => setShowPriority(e.currentTarget.checked)}
+				data-testid="show-priority"
+			/>
+			<span
+				>Show priority on items
+				<span class="faint xs"
+					>High-priority items come up twice as often in Pick for me and digests; low ones half as
+					often.</span
+				></span
+			>
+		</label>
 	</section>
 
 	<section class="card pad" id="data" aria-labelledby="data-h">
@@ -525,6 +541,20 @@
 	.sub {
 		margin-bottom: var(--s-4);
 		max-width: 60ch;
+	}
+	.priority-pref {
+		align-items: flex-start;
+		margin-top: var(--s-4);
+		max-width: 60ch;
+	}
+	.priority-pref input {
+		margin-top: 2px;
+		flex: none;
+	}
+	.priority-pref > span {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
 	}
 	.guest {
 		flex-direction: column;

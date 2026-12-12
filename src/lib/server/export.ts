@@ -236,6 +236,7 @@ export function toCsv(category: Category, items: Item[], logEntries: LogEntry[])
 		'created_at',
 		'last_logged',
 		'latest_rating',
+		'priority',
 		...fields.map((f) => f.label || f.key)
 	];
 	const logsByItem = new Map<string, LogEntry[]>();
@@ -264,6 +265,7 @@ export function toCsv(category: Category, items: Item[], logEntries: LogEntry[])
 				new Date(i.createdAt).toISOString(),
 				logs[0]?.date ?? '',
 				rated ? String(rated.rating! / 2) : '',
+				i.priority ?? '',
 				...fields.map((f) => i.customFields?.[f.key] ?? '')
 			]);
 		});

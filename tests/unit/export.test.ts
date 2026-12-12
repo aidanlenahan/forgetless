@@ -291,17 +291,17 @@ describe('CSV', () => {
 		const csv = toCsv(eat, f.items, f.logEntries);
 		const lines = csv.split('\r\n');
 		expect(lines[0]).toBe(
-			'title,status,recommended_by,source,why,tags,created_at,last_logged,latest_rating,Neighborhood,Price'
+			'title,status,recommended_by,source,why,tags,created_at,last_logged,latest_rating,priority,Neighborhood,Price'
 		);
 		expect(lines[1]).toBe(
-			`"Lucali, ""the"" pizza",want,,,"line 1\nline 2",,${new Date(s.b.createdAt).toISOString()},,,Carroll Gardens,$$`
+			`"Lucali, ""the"" pizza",want,,,"line 1\nline 2",,${new Date(s.b.createdAt).toISOString()},,,,Carroll Gardens,$$`
 		);
 		expect(lines).toHaveLength(3); // header, 1 row, trailing ''
 
 		const watch = f.categories.find((c) => c.id === s.watch.id)!;
 		const w = toCsv(watch, f.items, f.logEntries).split('\r\n');
 		expect(w[1]).toBe(
-			`Arrival,done,Sam,,,imax;sci-fi,${new Date(s.a.createdAt).toISOString()},2026-03-01,4.5`
+			`Arrival,done,Sam,,,imax;sci-fi,${new Date(s.a.createdAt).toISOString()},2026-03-01,4.5,`
 		);
 	});
 });

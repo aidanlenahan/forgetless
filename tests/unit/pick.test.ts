@@ -19,6 +19,13 @@ describe.skipIf(!hasPick)('pick for me', async () => {
 		expect(pickWeight(now + DAY_MS, now)).toBe(1); // future dates clamp
 	});
 
+	it('doubles high priority and halves low', () => {
+		const t = now - 9 * DAY_MS;
+		expect(pickWeight(t, now, null)).toBe(10);
+		expect(pickWeight(t, now, 'high')).toBe(20);
+		expect(pickWeight(t, now, 'low')).toBe(5);
+	});
+
 	it('maps the random draw over cumulative weights', () => {
 		expect(pickWeighted(items, { now, random: () => 0 })?.id).toBe('new');
 		expect(pickWeighted(items, { now, random: () => 0.0099 })?.id).toBe('new');

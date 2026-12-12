@@ -23,9 +23,13 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import { snoozes, refreshSnoozes } from '#lib/client/snoozes.svelte.ts';
 	import { tintStyle } from '#lib/client/visual.ts';
+	import { prefs } from '#lib/client/prefs.svelte.ts';
 	import {
 		STATUSES,
 		STATUS_LABELS,
+		PRIORITIES,
+		PRIORITY_LABELS,
+		asPriority,
 		type Item,
 		type LogEntry,
 		type Status
@@ -257,6 +261,20 @@
 					>
 						{#each STATUSES as s (s)}<option value={s}>{STATUS_LABELS[s]}</option>{/each}
 					</select>
+					{#if prefs.showPriority || item.priority}
+						<label class="sr-only" for="priority-select">Priority</label>
+						<select
+							id="priority-select"
+							class="select status priority {item.priority ?? 'normal'}"
+							value={item.priority ?? ''}
+							onchange={(e) => update({ priority: asPriority(e.currentTarget.value) })}
+							data-testid="priority-select"
+						>
+							<option value="">{PRIORITY_LABELS.normal} priority</option>
+							{#each PRIORITIES as p (p)}<option value={p}>{PRIORITY_LABELS[p]} priority</option
+								>{/each}
+						</select>
+					{/if}
 					{#if latest != null}
 						<span class="row rating" title={ratingLabel(latest)}
 							><StarRating value={latest} readonly size={18} /></span
@@ -688,6 +706,18 @@
 	.status.dropped {
 		background-color: var(--surface-2);
 		color: var(--text-2);
+	}
+	.priority {
+		font-weight: 600;
+	}
+	.priority.normal,
+	.priority.low {
+		background-color: var(--surface-2);
+		color: var(--text-2);
+	}
+	.priority.high {
+		background-color: var(--accent-soft);
+		color: var(--accent-text);
 	}
 	.needs {
 		color: var(--warn);

@@ -12,7 +12,7 @@ import type {
 	Status,
 	SyncPullResponse
 } from '../shared/types';
-import { STATUSES } from '../shared/types';
+import { STATUSES, asPriority } from '../shared/types';
 
 type CatRow = typeof schema.categories.$inferSelect;
 type ItemRow = typeof schema.items.$inferSelect;
@@ -91,6 +91,7 @@ export function toItems(db: DB, rows: ItemRow[]): Item[] {
 		tags: tags.get(r.id) ?? [],
 		customFields: r.customFields ?? {},
 		needsMatch: r.needsMatch,
+		priority: asPriority(r.priority),
 		createdAt: r.createdAt,
 		updatedAt: r.updatedAt,
 		deletedAt: r.deletedAt
@@ -275,6 +276,7 @@ export function applyMutations(userId: string, mutations: Mutation[], db = getDb
 							? it.customFields
 							: {},
 					needsMatch: !!it.needsMatch,
+					priority: asPriority(it.priority),
 					createdAt: num(it.createdAt, updatedAt),
 					updatedAt,
 					deletedAt: typeof it.deletedAt === 'number' ? it.deletedAt : null,

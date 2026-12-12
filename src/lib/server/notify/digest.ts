@@ -8,13 +8,11 @@ import { ageLabel, loadCandidates, type Candidate } from './candidates';
 import { renderEmail, type EmailSection } from './email';
 import { actionUrl } from './tokens';
 import { DAY_MS } from './time';
+import { priorityWeight } from '../../shared/types';
 
-/**
- * Item priority for scoring. The priority field (PRD Phase 2: low / normal / high) isn't built yet, so
- * every item counts as 0. When it lands, map it here (e.g. low = 0, normal = 0.5, high = 1).
- */
-export function priorityOf(_item: Pick<Candidate, 'customFields'>): number {
-	return 0;
+/** Item priority for scoring: low = -0.5, normal (unset) = 0, high = 1. */
+export function priorityOf(item: Pick<Candidate, 'priority'>): number {
+	return priorityWeight(item.priority);
 }
 
 export function digestScore(item: Candidate, now: number): number {

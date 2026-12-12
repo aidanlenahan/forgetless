@@ -4,6 +4,7 @@
 	import { STATUS_LABELS, type Category, type CatalogEntry, type Item } from '#lib/shared/types.ts';
 	import { entryMeta } from '#lib/client/provider.ts';
 	import { tintStyle } from '#lib/client/visual.ts';
+	import { prefs } from '#lib/client/prefs.svelte.ts';
 
 	interface Props {
 		item: Item;
@@ -73,6 +74,10 @@
 				{#if sub}<span class="truncate">{sub}</span>{/if}
 				{#if item.recommendedBy}<span class="by truncate">from {item.recommendedBy}</span>{/if}
 				{#if item.needsMatch}<span class="match">needs a match</span>{/if}
+				{#if prefs.showPriority && item.priority === 'high'}<span
+						class="prio"
+						data-testid="priority-high">high priority</span
+					>{/if}
 			</span>
 			{#if item.tags.length}
 				<span class="tags">
@@ -155,6 +160,10 @@
 	}
 	.match {
 		color: var(--warn);
+		font-weight: 600;
+	}
+	.prio {
+		color: var(--accent-text);
 		font-weight: 600;
 	}
 	.tags {

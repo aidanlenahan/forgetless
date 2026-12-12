@@ -1,5 +1,6 @@
 // Items that may be surfaced in a digest or resurface reminder.
 import type { DB } from '../db';
+import { asPriority, type Priority } from '../../shared/types';
 import { DAY_MS } from './time';
 
 /** An item surfaced (digest or resurface) is skipped for this long. */
@@ -15,6 +16,7 @@ export interface Candidate {
 	recommendedBy: string | null;
 	why: string | null;
 	customFields: Record<string, unknown>;
+	priority: Priority | null;
 	createdAt: number;
 	updatedAt: number;
 	/** latest non-deleted log entry activity (updatedAt), if any */
@@ -36,7 +38,7 @@ export function loadCandidates(
 	const rows = db.sqlite
 		.prepare(
 			`SELECT i.id, i.title, i.category_id AS categoryId, c.name AS categoryName, c.icon AS categoryIcon,
-			        c.sort AS categorySort, i.recommended_by AS recommendedBy, i.why, i.custom_fields AS customFields,
+			        c.sort AS categorySort, i.recommended_by AS recommendedBy, i.why, i.custom_fields AS customFields, i.priority,
 			        i.created_at AS createdAt, i.updated_at AS updatedAt,
 			        (SELECT MAX(l.updated_at) FROM log_entries l WHERE l.item_id = i.id AND l.deleted_at IS NULL) AS lastLogAt
 			 FROM items i
@@ -47,8 +49,8 @@ export function loadCandidates(
 		)
 		.all(userId, ...(categoryIds ?? []), now, now - SURFACE_COOLDOWN_MS) as (Omit<
 		Candidate,
-		'customFields'
-	> & { customFields: string | null })[];
+		'customFields' | 'priority'
+	> & { customFields: string | null; priority: string | null })[];
 	return rows.map((r) => {
 		let customFields: Record<string, unknown> = {};
 		try {
@@ -56,7 +58,7 @@ export function loadCandidates(
 		} catch {
 			/* ignore */
 		}
-		return { ...r, customFields };
+		return { ...r, customFields, priority: asPriority(r.priority) };
 	});
 }
 

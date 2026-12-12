@@ -62,6 +62,7 @@ export function item(categoryId: string, over: Partial<Item> = {}): Item {
 		tags: [],
 		customFields: {},
 		needsMatch: false,
+		priority: null,
 		createdAt: now,
 		updatedAt: now,
 		deletedAt: null,

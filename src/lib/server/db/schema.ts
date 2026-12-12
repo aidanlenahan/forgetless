@@ -119,6 +119,7 @@ export const items = sqliteTable(
 			.notNull()
 			.default({}),
 		needsMatch: integer('needs_match', { mode: 'boolean' }).notNull().default(false),
+		priority: text('priority'),
 		createdAt: integer('created_at').notNull(),
 		updatedAt: integer('updated_at').notNull(),
 		deletedAt: integer('deleted_at'),

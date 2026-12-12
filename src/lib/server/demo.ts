@@ -7,7 +7,7 @@ import { applyMutations, upsertCatalogEntries } from './repo';
 import { seedDefaultCategories } from './seed';
 import { purgeExpiredGuestsSql } from './purge';
 import { mapPlaceDetails, type PlaceFacts } from './providers/places';
-import type { Item, LogEntry, Mutation, Status } from '../shared/types';
+import type { Item, LogEntry, Mutation, Priority, Status } from '../shared/types';
 
 export function purgeExpiredGuests(db: DB = getDb(), now = Date.now()): number {
 	return purgeExpiredGuestsSql(db.sqlite, now);
@@ -159,6 +159,7 @@ interface DemoItem {
 	daysAgo: number;
 	status?: Status;
 	by?: string;
+	priority?: Priority;
 	source?: string;
 	why?: string;
 	tags?: string[];
@@ -568,6 +569,7 @@ export function seedDemoData(userId: string, db: DB = getDb(), now = Date.now())
 			tags: d.tags ?? [],
 			customFields: d.fields ?? {},
 			needsMatch: false,
+			priority: d.priority ?? null,
 			createdAt,
 			updatedAt,
 			deletedAt: null

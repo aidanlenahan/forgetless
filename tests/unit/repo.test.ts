@@ -46,6 +46,23 @@ describe('applyMutations (LWW)', () => {
 		expect(pull(u, 0, db).items[0].title).toBe('newer');
 	});
 
+	it('stores priority and drops unknown values', () => {
+		const c = cat();
+		const hi = item(c.id, { title: 'hi', priority: 'high' });
+		const bad = item(c.id, { title: 'bad', priority: 'urgent' as never });
+		applyMutations(
+			u,
+			[
+				{ kind: 'category', row: c },
+				{ kind: 'item', row: hi },
+				{ kind: 'item', row: bad }
+			],
+			db
+		);
+		const byTitle = Object.fromEntries(pull(u, 0, db).items.map((i) => [i.title, i.priority]));
+		expect(byTitle).toEqual({ hi: 'high', bad: null });
+	});
+
 	it('rejects rows owned by another user', () => {
 		const other = addUser(db);
 		const c = cat();

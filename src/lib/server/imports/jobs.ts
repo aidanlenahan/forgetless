@@ -442,6 +442,7 @@ async function runJob(
 				tags: rec.tags,
 				customFields: rec.customFields,
 				needsMatch,
+				priority: null,
 				createdAt: rec.addedAt ?? now,
 				updatedAt: now,
 				deletedAt: null

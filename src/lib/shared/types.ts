@@ -8,6 +8,26 @@ export const STATUS_LABELS: Record<Status, string> = {
 	dropped: 'Dropped'
 };
 
+/** Optional item priority (PRD Phase 2). null means normal. */
+export type Priority = 'low' | 'high';
+export const PRIORITIES: Priority[] = ['low', 'high'];
+export const PRIORITY_LABELS: Record<Priority | 'normal', string> = {
+	low: 'Low',
+	normal: 'Normal',
+	high: 'High'
+};
+/** Normalise any stored or imported value; unknown values become null (normal). */
+export function asPriority(v: unknown): Priority | null {
+	return v === 'low' || v === 'high' ? v : null;
+}
+/**
+ * Priority term in the PRD's `× (1 + priority)` formulas (digest score, pick-for-me weight):
+ * low -0.5, normal 0, high 1. So low halves an item's weight and high doubles it.
+ */
+export function priorityWeight(p: Priority | null | undefined): number {
+	return p === 'high' ? 1 : p === 'low' ? -0.5 : 0;
+}
+
 export type FieldType = 'text' | 'long_text' | 'number' | 'url' | 'select' | 'date';
 export interface FieldDef {
 	key: string;
@@ -54,6 +74,7 @@ export interface Item {
 	tags: string[];
 	customFields: Record<string, unknown>;
 	needsMatch: boolean;
+	priority: Priority | null;
 	createdAt: number;
 	updatedAt: number;
 	deletedAt: number | null;

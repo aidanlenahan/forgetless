@@ -93,15 +93,20 @@ describe('digest selection', () => {
 		);
 	});
 
-	it('scores age × (1 + priority) with priority 0 for now', () => {
+	it('scores age × (1 + priority): normal 0, high 1, low -0.5', () => {
 		const c = cat();
-		const it = item(c.id, { createdAt: ago(40) });
 		seed([
 			{ kind: 'category', row: c },
-			{ kind: 'item', row: it }
+			{ kind: 'item', row: item(c.id, { title: 'N', createdAt: ago(40) }) },
+			{ kind: 'item', row: item(c.id, { title: 'H', createdAt: ago(40), priority: 'high' }) },
+			{ kind: 'item', row: item(c.id, { title: 'L', createdAt: ago(40), priority: 'low' }) }
 		]);
-		const [cand] = loadCandidates(db, u, NOW, null);
-		expect(digestScore(cand, NOW)).toBeCloseTo(40);
+		const score = Object.fromEntries(
+			loadCandidates(db, u, NOW, null).map((x) => [x.title, digestScore(x, NOW)])
+		);
+		expect(score.N).toBeCloseTo(40);
+		expect(score.H).toBeCloseTo(80);
+		expect(score.L).toBeCloseTo(20);
 	});
 
 	it('skips items surfaced in the last 30 days, and snoozed ones', () => {

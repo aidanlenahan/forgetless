@@ -70,6 +70,7 @@ export async function saveItem(
 		tags: [],
 		customFields: {},
 		needsMatch: false,
+		priority: null,
 		createdAt: now,
 		deletedAt: null,
 		...existing,
