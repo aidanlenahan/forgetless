@@ -39,9 +39,12 @@ Tracks PRD progress. `[x]` done · `[~]` partial · `[ ]` not started.
 - [ ] Better Auth uses scrypt for passwords (PRD said Argon2id); fine for now, revisit if desired.
 - [x] `APP_ORIGIN` is applied at runtime by `server.js`, so one published image works at any URL.
 - [x] Image published to GHCR (and Docker Hub when configured) by `.github/workflows/publish.yml`.
-- [ ] Phase 2: Open Library, share target, priority, self-hosting extras (see below).
+- [ ] Phase 2: Open Library, share target, nightly backups (see below). Priority and the admin page are done.
 
 ## Phase 2: Get data in
+- [x] Admin page (`/admin`, admins = `APP_ADMIN_EMAILS`): on/off switches for sign-ups, demo, Google, GitHub
+  and email, stored in `app_settings` key `instance` (`src/lib/server/instance.ts`). No secrets in the DB.
+  Sign-ups off now also blocks new accounts from OAuth (`databaseHooks.user.create.before`).
 - [x] App imports: Letterboxd (ZIP or CSVs), IMDb (ratings + list exports), Goodreads (library export).
   `/import` page → `POST /api/import/apps/preview` → `POST /api/import/apps/commit` (background job) →
   `GET /api/import/apps/jobs/:id`. TMDB matching (IMDb ids via `/find`, Letterboxd by title + year ±1),
@@ -93,7 +96,8 @@ Tracks PRD progress. `[x]` done · `[~]` partial · `[ ]` not started.
   - [ ] Push delivery to a real device not verified (sandbox has no push connection); notificationclick
     actions not exercised end to end. iOS untested.
   - [ ] Release alerts, TV progress, streaming availability (deferred by owner). Default watch region "US" later.
-  - [ ] Priority field not built; `priorityOf()` in `notify/digest.ts` returns 0.
+  - [x] Priority field (low/normal/high, migration 0004): `priorityOf()` maps low -0.5, normal 0, high 1;
+    pick-for-me uses the same weight. Hidden until Settings → Lists → "Show priority on items" (per device).
   - [x] Action links: GET only shows a confirm button (safe against email link scanners); POST applies.
   - [ ] Digest and reminders share the 30-day cooldown, so with both on an item shows up in at most one of them.
   - [ ] Push notifications for reminders act on the first item only (Chrome shows 2 buttons: Keep, Snooze).

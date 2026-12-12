@@ -20,14 +20,14 @@ SQLite file. [docs/PRD.md](docs/PRD.md) has the product plan.
 ## Quick start (Docker)
 
 ```sh
-git clone <this repo> forgetless && cd forgetless
+git clone https://github.com/aidanlenahan/forgetless.git && cd forgetless
 docker compose up --build
 ```
 
 Open <http://localhost:3000> and click **Try the demo** for a throwaway guest account with sample data (guest
 accounts are deleted after 24 hours), or sign up for a real account.
 
-You don't need any config for this. Data is stored in `./data/app.db` on the host. To change settings, create a `.env` file
+No config is needed. Data is stored in `./data/app.db` on the host. To change settings, create a `.env` file
 next to `docker-compose.yml` (copy [`.env.example`](.env.example)) and run `docker compose up --build -d` again.
 
 > [!WARNING]
@@ -73,7 +73,7 @@ setting; pick **Places (OpenStreetMap)** under **Settings → Lists → Database
 - When you pick a place, the server builds its details (address, cuisine, opening hours, website, phone,
   coordinates) from the search result plus one optional Nominatim `/lookup` call, and caches them for 30 days.
   If Nominatim fails or is busy, the details come from the search result alone.
-- The server is polite to the public servers: searches are cached, rate-limited per user and per IP, and
+- The server keeps its load on the public servers low: searches are cached, rate-limited per user and per IP, and
   throttled for the whole instance (at most 5 Photon requests and 1 Nominatim request per second). Nominatim
   calls carry a `Forgetless/<version>` User-Agent; set `APP_CONTACT_EMAIL` so the operators can reach you.
 - **Near me** in quick capture is off until you turn it on. It then asks the browser for your location once and
@@ -129,7 +129,8 @@ All settings come from environment variables (see [`.env.example`](.env.example)
 | `APP_IMAGE` | `forgetless:local` | Compose only: image to run. Set it to a published image to skip building. |
 | `APP_AUTH_SECRET` | insecure dev value | Secret for signing sessions. **Set it in production**, using at least 32 random characters (`openssl rand -base64 32`). |
 | `APP_DB_PATH` | `./data/app.db` (Docker: `/data/app.db`) | SQLite database file. Migrations run automatically on startup. |
-| `APP_ALLOW_SIGNUP` | `true` | Allows new email/password sign-ups. Set it to `false` on a public demo instance. |
+| `APP_ALLOW_SIGNUP` | `true` | Allows new accounts (email, Google and GitHub). Set it to `false` on a public demo instance. An admin can change it on the admin page. |
+| `APP_ADMIN_EMAILS` | _(empty)_ | Comma-separated emails of accounts that can open the [admin page](#admin-page). |
 | `APP_DEMO_ENABLED` | `true` | Shows **Try the demo** (guest accounts that are wiped after 24 h). |
 | `APP_GUEST_ITEM_CAP` | `500` | Maximum number of items per demo guest. |
 | `TMDB_API_KEY` | _(empty)_ | TMDB v4 API Read Access Token. It enables the Watch autocomplete. |
@@ -202,8 +203,8 @@ Settings → **Notifications** turns on two kinds of reminders. Nothing is sent 
 accounts never get notifications.
 
 - **Digest**, weekly or monthly, at a day and hour you pick: up to N `want` items per list (default 3), the ones
-  that have waited longest first (score = age in days × (1 + priority); priority is 0 until the priority field
-  exists). You can limit it to some lists. Items in a digest or reminder are skipped for the next 30 days, and
+  that have waited longest first (score = age in days × (1 + priority), where priority is -0.5 for low, 0 for normal and 1
+  for high). You can limit it to some lists. Items in a digest or reminder are skipped for the next 30 days, and
   an empty digest isn't sent.
 - **Old items**: once a day at most, up to 3 `want` items you saved more than N months ago (default 6) and haven't
   edited or logged since, each with **Keep**, **Drop** and **Snooze 1 month**. These buttons are signed links
@@ -286,6 +287,15 @@ or copy into a field on the item). Quick capture then shows matching rows under 
 one saves an item linked to that row, with the mapped fields filled in. CSVs can use `,`, `;` or tab; JSON must
 be an array of objects. Catalogs are private to your account and need a connection to search.
 
+## Admin page
+
+Accounts listed in `APP_ADMIN_EMAILS` get an **Admin** link in the account menu (`/admin`). It turns
+sign-ups, demo accounts, Google and GitHub sign-in, and outgoing email on or off for the whole instance, with no
+restart. Each switch overrides its environment default and is stored in the database (`app_settings`).
+
+The page holds no secrets. OAuth client IDs, `SMTP_URL` and other keys stay in the environment, so a switch can
+turn off something the environment set up but can't turn on something it didn't.
+
 ## Admin CLI
 
 `scripts/admin.ts` talks directly to the SQLite database (`APP_DB_PATH`):
@@ -320,7 +330,7 @@ To restore, stop the app, put the backup file in place as `data/app.db`, and sta
 
 ## Hosting behind Cloudflare Tunnel
 
-Cloudflare Tunnel lets you host on your own machine or VM without opening ports:
+With Cloudflare Tunnel you can host on your own machine or VM without opening ports:
 
 1. Set `APP_ORIGIN=https://forgetless.example.com` (your tunnel hostname) and a real `APP_AUTH_SECRET` in `.env`,
    then `docker compose up --build -d`.
