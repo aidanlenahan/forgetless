@@ -3,7 +3,12 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { sveltekitCookies } from 'better-auth/svelte-kit';
 import { getRequestEvent } from '$app/server';
 import { getDb, schema } from './db';
+import { APIError } from 'better-auth/api';
 import { env } from './env';
+import { instanceSettings } from './instance';
+
+/** Guest (demo) accounts get emails on this reserved domain; they're allowed even with sign-ups off. */
+export const GUEST_EMAIL_DOMAIN = '@demo.invalid';
 
 function createAuth() {
 	const socialProviders: Record<string, { clientId: string; clientSecret: string }> = {};
@@ -56,6 +61,13 @@ function createAuth() {
 		databaseHooks: {
 			user: {
 				create: {
+					// Covers every way an account gets created (email sign-up and first OAuth sign-in), so the
+					// sign-up switch can't be bypassed through Google or GitHub.
+					before: async (u) => {
+						if (instanceSettings().allowSignup) return;
+						if (u.email?.toLowerCase().endsWith(GUEST_EMAIL_DOMAIN)) return;
+						throw new APIError('FORBIDDEN', { message: 'Sign-ups are disabled on this instance' });
+					},
 					after: async (u) => {
 						const { seedDefaultCategories } = await import('./seed');
 						seedDefaultCategories(u.id);

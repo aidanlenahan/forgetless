@@ -13,6 +13,11 @@ export const env = {
 		e.APP_AUTH_SECRET ?? e.BETTER_AUTH_SECRET ?? 'dev-insecure-secret-change-me-please-0123456789',
 	dbPath: e.APP_DB_PATH ?? './data/app.db',
 	allowSignup: bool(e.APP_ALLOW_SIGNUP, true),
+	/** Emails (comma-separated) that can open /admin. Empty = no admin page. */
+	adminEmails: (e.APP_ADMIN_EMAILS ?? '')
+		.split(',')
+		.map((s) => s.trim().toLowerCase())
+		.filter(Boolean),
 	demoEnabled: bool(e.APP_DEMO_ENABLED, true),
 	tmdbKey: e.TMDB_API_KEY || '',
 	google:
@@ -50,16 +55,22 @@ export const env = {
 	authRateLimitMax: Number(e.APP_AUTH_RATE_LIMIT_MAX) || 0
 };
 
-/** What the client needs to know (safe to expose). */
-export function publicConfig() {
+/** What the client needs to know (safe to expose). The admin toggles (instance.ts) apply on top of env. */
+export function publicConfig(s: {
+	allowSignup: boolean;
+	demoEnabled: boolean;
+	google: boolean;
+	github: boolean;
+	email: boolean;
+}) {
 	return {
-		allowSignup: env.allowSignup,
-		demoEnabled: env.demoEnabled,
-		oauth: { google: !!env.google, github: !!env.github },
+		allowSignup: s.allowSignup,
+		demoEnabled: s.demoEnabled,
+		oauth: { google: s.google, github: s.github },
 		providers: { tmdb: !!env.tmdbKey, osm: env.places.enabled && !!env.places.photonUrl },
 		mapTilesUrl: env.mapTilesUrl,
-		passwordResetEmail: !!env.smtpUrl,
-		notifications: { email: !!env.smtpUrl, push: true }
+		passwordResetEmail: s.email,
+		notifications: { email: s.email, push: true }
 	};
 }
 export type PublicConfig = ReturnType<typeof publicConfig>;

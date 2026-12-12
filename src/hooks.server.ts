@@ -2,7 +2,7 @@ import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
 import { building } from '$app/env';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
 import { getAuth } from '#lib/server/auth.ts';
-import { env } from '#lib/server/env.ts';
+import { instanceSettings } from '#lib/server/instance.ts';
 import { purgeExpiredGuests } from '#lib/server/demo.ts';
 import { startScheduler } from '#lib/server/notify/scheduler.ts';
 
@@ -27,16 +27,36 @@ export const init: ServerInit = () => {
 	startScheduler();
 };
 
+const forbidden = (message: string) =>
+	new Response(JSON.stringify({ message }), {
+		status: 403,
+		headers: { 'content-type': 'application/json' }
+	});
+
 export const handle: Handle = async ({ event, resolve }) => {
 	if (building) return resolve(event);
 
-	// Public signups can be disabled by config (e.g. on the demo instance). Guest/demo accounts are
-	// created server-side via /api/demo and are not affected.
-	if (!env.allowSignup && event.url.pathname.startsWith('/api/auth/sign-up')) {
-		return new Response(JSON.stringify({ message: 'Sign-ups are disabled on this instance' }), {
-			status: 403,
-			headers: { 'content-type': 'application/json' }
-		});
+	// Public signups can be disabled by config or by an admin (e.g. on the demo instance). Guest/demo
+	// accounts are created server-side via /api/demo and are not affected. auth.ts also refuses new
+	// accounts from OAuth when sign-ups are off.
+	const path = event.url.pathname;
+	if (path.startsWith('/api/auth/')) {
+		const s = instanceSettings();
+		if (!s.allowSignup && path.startsWith('/api/auth/sign-up'))
+			return forbidden('Sign-ups are disabled on this instance');
+		// An admin can switch off Google/GitHub sign-in without removing the env keys.
+		const cb = /^\/api\/auth\/callback\/([a-z]+)/.exec(path)?.[1];
+		if (cb && (cb === 'google' || cb === 'github') && !s[cb])
+			return forbidden(`${cb} sign-in is turned off`);
+		if (path === '/api/auth/sign-in/social' && event.request.method === 'POST') {
+			const provider = await event.request
+				.clone()
+				.json()
+				.then((b: { provider?: unknown }) => b?.provider)
+				.catch(() => null);
+			if ((provider === 'google' || provider === 'github') && !s[provider])
+				return forbidden(`${provider} sign-in is turned off`);
+		}
 	}
 
 	const auth = getAuth();

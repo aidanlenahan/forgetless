@@ -2,7 +2,9 @@ import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { getAuth } from '#lib/server/auth.ts';
 import { env } from '#lib/server/env.ts';
+import { instanceSettings } from '#lib/server/instance.ts';
 import { markGuest, purgeExpiredGuests, seedDemoData } from '#lib/server/demo.ts';
+import { GUEST_EMAIL_DOMAIN } from '#lib/server/auth.ts';
 import { limits, rateLimit, clientIp } from '#lib/server/ratelimit.ts';
 
 const randomHex = (bytes: number) =>
@@ -15,7 +17,7 @@ const randomHex = (bytes: number) =>
  * (session cookie set on the response). Response: { user: { id, name, email, isGuest, guestExpiresAt } }
  */
 export const POST: RequestHandler = async (event) => {
-	if (!env.demoEnabled) error(404, 'Demo mode is disabled');
+	if (!instanceSettings().demoEnabled) error(404, 'Demo mode is disabled');
 	const limited = rateLimit([limits.demoIp, clientIp(event)]);
 	if (limited) return limited;
 
@@ -23,7 +25,7 @@ export const POST: RequestHandler = async (event) => {
 
 	// Server-side API call: not subject to the /api/auth/sign-up block in hooks.server.ts, so this works
 	// with APP_ALLOW_SIGNUP=false. The sveltekitCookies plugin copies the session cookie onto the response.
-	const email = `guest-${randomHex(8)}@demo.invalid`;
+	const email = `guest-${randomHex(8)}${GUEST_EMAIL_DOMAIN}`;
 	const res = await getAuth().api.signUpEmail({
 		body: { email, password: randomHex(24), name: 'Guest' },
 		headers: event.request.headers

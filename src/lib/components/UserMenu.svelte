@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { session, signOut, pendingCount } from '#lib/client/session.svelte.ts';
 	import { confirmDialog } from '#lib/client/ui.svelte.ts';
+	import { admin, checkAdmin } from '#lib/client/admin.svelte.ts';
 
 	interface Props {
 		placement?: 'up' | 'down';
@@ -11,6 +12,10 @@
 	let root = $state<HTMLElement>();
 
 	const user = $derived(session.user);
+	$effect(() => {
+		if (user && !user.isGuest) void checkAdmin(user.id);
+	});
+	const showAdmin = $derived(!!user && admin.userId === user.id && admin.isAdmin);
 	const initial = $derived((user?.name || user?.email || '?').trim().charAt(0).toUpperCase());
 
 	$effect(() => {
@@ -77,6 +82,11 @@
 			<button type="button" role="menuitem" onclick={() => nav('/settings#data')}
 				>Export or import</button
 			>
+			{#if showAdmin}
+				<button type="button" role="menuitem" onclick={() => nav('/admin')} data-testid="admin-link"
+					>Admin</button
+				>
+			{/if}
 			<hr />
 			<button
 				type="button"

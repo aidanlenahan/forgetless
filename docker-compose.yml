@@ -23,6 +23,7 @@ services:
       APP_AUTH_SECRET: ${APP_AUTH_SECRET:-insecure-default-secret-change-me-0123456789}
       APP_DEMO_ENABLED: ${APP_DEMO_ENABLED:-true}
       APP_ALLOW_SIGNUP: ${APP_ALLOW_SIGNUP:-true}
+      APP_ADMIN_EMAILS: ${APP_ADMIN_EMAILS:-}
       APP_DB_PATH: /data/app.db
       # Email (password resets, digests). Without SMTP_URL in .env, mail goes to the local Mailpit inbox
       # below (http://localhost:8025). Set SMTP_URL in .env to send real email.

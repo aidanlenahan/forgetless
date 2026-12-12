@@ -2,6 +2,7 @@
 // (plain text + inline-CSS HTML in the warm editorial palette). Every email links to the settings page.
 import nodemailer from 'nodemailer';
 import { env } from '../env';
+import { instanceSettings } from '../instance';
 import { APP_NAME } from '../../shared/config';
 
 export interface MailMessage {
@@ -26,7 +27,9 @@ export function setMailTransport(t: MailTransport | null) {
 }
 
 export function emailConfigured(): boolean {
-	return !!g.__appMailOverride || !!env.smtpUrl;
+	if (g.__appMailOverride) return true;
+	if (!env.smtpUrl) return false;
+	return instanceSettings().email; // an admin can turn email off without removing SMTP_URL
 }
 
 function transport(): MailTransport {
