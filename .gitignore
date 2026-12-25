@@ -28,3 +28,9 @@ vite.config.ts.timestamp-*
 *.db-*
 /test-results
 /playwright-report
+
+# secrets
+*.pem
+*.key
+*.keystore
+*.jks
