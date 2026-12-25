@@ -1,10 +1,16 @@
 // Global UI state: quick-capture modal, toasts, confirm dialog.
 
-export const capture = $state({ open: false, categoryId: null as string | null, text: '' });
+export const capture = $state({
+	open: false,
+	categoryId: null as string | null,
+	text: '',
+	source: ''
+});
 
-export function openCapture(categoryId: string | null = null, text = '') {
+export function openCapture(categoryId: string | null = null, text = '', source = '') {
 	capture.categoryId = categoryId;
 	capture.text = text;
+	capture.source = source;
 	capture.open = true;
 }
 

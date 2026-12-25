@@ -51,6 +51,11 @@ export default defineConfig({
 					theme_color: THEME_COLOR,
 					background_color: '#f4f0e8',
 					categories: ['productivity', 'lifestyle', 'entertainment'],
+					share_target: {
+						action: '/share',
+						method: 'GET',
+						params: { title: 'title', text: 'text', url: 'url' }
+					},
 					icons: [
 						{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
 						{ src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

@@ -78,7 +78,7 @@
 	}
 	let draft = $state<Draft | null>(null);
 	let recommendedBy = $state('');
-	let source = $state('');
+	let source = $state(capture.source);
 	let why = $state('');
 	let tagsText = $state('');
 	let status = $state<Status>('want');
@@ -420,6 +420,10 @@
 				</button>
 			{/each}
 		</div>
+
+		{#if source}
+			<p class="tip faint small truncate" data-testid="capture-source">Shared from {source}</p>
+		{/if}
 
 		{#if q}
 			<div id="capture-results" class="results" role="listbox" aria-label="Results">

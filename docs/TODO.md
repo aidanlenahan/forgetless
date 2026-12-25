@@ -42,6 +42,8 @@ Tracks PRD progress. `[x]` done · `[~]` partial · `[ ]` not started.
 - [ ] Phase 2: nightly backups. Open Library and the share target are done (see below). Priority and the admin page are done.
 
 ## Phase 2: Get data in
+- [x] Share target: manifest `share_target` → `/share` → quick capture (`src/lib/shared/share.ts`). Not yet tried on a
+  real Android phone.
 - [x] Books provider (`openlibrary`): `src/lib/server/providers/openlibrary.ts`. One hit per work, cover, author
   copied into the list's Author field. New users' Read list uses it; existing lists can pick it in Settings.
   - [ ] Goodreads imports aren't matched to Open Library yet (they stay custom items, linkable one by one).

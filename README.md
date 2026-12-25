@@ -193,6 +193,12 @@ Useful scripts:
 For the end-to-end tests, run `npx playwright install chromium` once. If you already have a Chromium build somewhere, you can
 point the tests at it: `PW_CHROMIUM_PATH=/path/to/chrome npm run test:e2e`.
 
+### Saving from other apps
+
+With the app installed on Android (or desktop Chrome), Forgetless shows up in the system Share menu. Sharing a link
+opens quick capture with the title filled in and the link as the source, on the matching list for IMDb,
+Letterboxd, Goodreads and map links. iOS doesn't support share targets for web apps.
+
 ### PWA / offline
 
 The PWA uses [`@vite-pwa/sveltekit`](https://github.com/vite-pwa/sveltekit), the SvelteKit 3 integration of
