@@ -153,7 +153,7 @@ export function createTmdbProvider(
 			const r = await get<TmdbResult>(`/${p.kind}/${p.id}`, {});
 			return mapDetails(r, p.kind);
 		},
-		async findByExternalId(source: 'imdb', id: string) {
+		async findByExternalId(source: 'imdb' | 'isbn', id: string) {
 			if (source !== 'imdb' || !/^tt\d{5,10}$/.test(id)) return [];
 			const body = await get<{ movie_results?: TmdbResult[]; tv_results?: TmdbResult[] }>(
 				`/find/${id}`,

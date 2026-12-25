@@ -6,7 +6,7 @@ import { limits, rateLimit } from '#lib/server/ratelimit.ts';
 import { getProvider } from '#lib/server/providers/index.ts';
 import { stashPut } from '#lib/server/stash.ts';
 import { APP_IMPORT_MAX_BYTES, expandUploads, parseAppImport } from '#lib/server/imports/detect.ts';
-import { buildPreview } from '#lib/server/imports/jobs.ts';
+import { buildPreview, matchProviderId } from '#lib/server/imports/jobs.ts';
 import { AppImportError, type ParsedImport } from '#lib/server/imports/types.ts';
 import type { AppImportPreview, AppImportSource } from '#lib/shared/types.ts';
 
@@ -29,7 +29,9 @@ export const POST: RequestHandler = async (event) => {
 		if (e instanceof AppImportError) error(e.status, e.message);
 		throw e;
 	}
-	const preview = buildPreview(user.id, parsed, { matching: !!getProvider('tmdb') });
+	const preview = buildPreview(user.id, parsed, {
+		matching: !!getProvider(matchProviderId(parsed.source) ?? '')
+	});
 	const previewId = stashPut(user.id, 'app-import', parsed);
 	return json({ previewId, ...preview } satisfies AppImportPreview);
 };

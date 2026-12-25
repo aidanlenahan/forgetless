@@ -12,7 +12,7 @@ export interface ImportRecord {
 	key: string;
 	title: string;
 	year: number | null;
-	/** what to match against: TMDB movie/tv, books (no provider yet) or anything else (never matched) */
+	/** what to match against: TMDB movie/tv, Open Library books or anything else (never matched) */
 	kind: 'movie' | 'tv' | 'book' | 'other';
 	imdbId: string | null;
 	status: Status;

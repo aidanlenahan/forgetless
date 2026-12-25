@@ -11,7 +11,13 @@ import {
 	normTitle
 } from '../../src/lib/server/imports/util';
 import { imdbKind } from '../../src/lib/server/imports/imdb';
-import { bestHit, matchRecord, withRetry } from '../../src/lib/server/imports/match';
+import {
+	bestBookHit,
+	bestHit,
+	bookTitle,
+	matchRecord,
+	withRetry
+} from '../../src/lib/server/imports/match';
 import { buildPreview, startAppImport } from '../../src/lib/server/imports/jobs';
 import { createTmdbProvider } from '../../src/lib/server/providers/tmdb';
 import { ProviderError, type Provider } from '../../src/lib/server/providers/types';
@@ -486,13 +492,13 @@ describe('import jobs', () => {
 		expect(buildPreview(u, parsed, { db, matching: true })).toMatchObject({
 			categoryId: null,
 			newCategoryName: 'Read',
-			matching: false
+			matching: true
 		});
 		const { job, done } = startAppImport({
 			userId: u,
 			parsed,
 			categoryId: 'new',
-			provider: mockTmdb(),
+			provider: null,
 			db
 		});
 		await done;
@@ -508,6 +514,85 @@ describe('import jobs', () => {
 			Date.parse('2023-01-02T12:00:00Z')
 		);
 		expect(snap.logEntries).toHaveLength(2);
+	});
+
+	it('matches Goodreads books by ISBN, then by title and author, and links them on re-import', async () => {
+		const book = (id: string, title: string, author: string): CatalogHit => ({
+			source: 'openlibrary',
+			externalId: id,
+			kind: 'book',
+			title,
+			subtitle: author,
+			year: 1990,
+			imageUrl: null
+		});
+		const piranesi = book('OL1W', 'Piranesi', 'Susanna Clarke');
+		const darkness = book('OL2W', 'The Left Hand of Darkness', 'Ursula K. Le Guin');
+		const calls: string[] = [];
+		const provider: Provider = {
+			id: 'openlibrary',
+			kinds: ['book'],
+			attribution: { text: 'mock', url: 'https://example.test' },
+			async findByExternalId(source, id) {
+				calls.push(`${source}:${id}`);
+				return id === '9781635575637' ? [piranesi] : [];
+			},
+			async search(q) {
+				calls.push(`search:${q}`);
+				return q.includes('darkness') ? [book('OL9W', 'Darkness', 'Someone Else'), darkness] : [];
+			},
+			async getDetails(id) {
+				return {
+					...[piranesi, darkness].find((b) => b.externalId === id)!,
+					data: {},
+					fetchedAt: 0
+				};
+			}
+		};
+		const parsed = parseAppImport([file('goodreads_library_export.csv')]);
+		expect(buildPreview(u, parsed, { db, matching: true }).matching).toBe(true);
+		const first = startAppImport({ userId: u, parsed, categoryId: 'new', provider: null, db });
+		await first.done;
+		expect(pull(u, 0, db).items.some((i) => i.catalogEntryId || i.needsMatch)).toBe(false);
+
+		const run = () =>
+			startAppImport({
+				userId: u,
+				parsed,
+				categoryId: first.job.categoryId,
+				duplicates: 'merge',
+				provider,
+				db
+			}).done;
+		await run();
+		const snap = pull(u, 0, db);
+		expect(snap.items).toHaveLength(4);
+		const linked = (title: string) => {
+			const it = snap.items.find((i) => i.title.startsWith(title))!;
+			return snap.catalogEntries.find((c) => c.id === it.catalogEntryId)?.externalId;
+		};
+		expect(linked('Piranesi')).toBe('OL1W');
+		expect(linked('The Left Hand')).toBe('OL2W');
+		expect(linked('Infinite Jest')).toBeUndefined();
+		expect(calls).toContain('search:the left hand of darkness ursula k. le guin');
+
+		calls.length = 0;
+		await run();
+		expect(calls.some((c) => c.includes('9781635575637'))).toBe(false); // linked books aren't looked up again
+	});
+
+	it('only accepts a book with the same title and author', () => {
+		const hit = (title: string, subtitle: string | null) =>
+			({ title, subtitle, externalId: title }) as CatalogHit;
+		expect(bookTitle('Dune (Dune, #1)')).toBe('Dune');
+		expect(bookTitle('Thing (Special Edition)')).toBe('Thing (Special Edition)');
+		expect(bestBookHit([hit('Dune', 'Frank Herbert')], 'Dune', 'Frank Herbert')).not.toBeNull();
+		expect(bestBookHit([hit('Dune', 'Brian Smith')], 'Dune', 'Frank Herbert')).toBeNull();
+		expect(bestBookHit([hit('Dune Messiah', 'Frank Herbert')], 'Dune', 'Frank Herbert')).toBeNull();
+		expect(
+			bestBookHit([hit('Sapiens', 'Yuval Harari')], 'Sapiens: A Brief History', 'Yuval Harari')
+		).not.toBeNull();
+		expect(bestBookHit([hit('Dune', null)], 'Dune', 'Frank Herbert')).toBeNull();
 	});
 
 	it('adds the author field to an existing category and stops at the item cap', async () => {

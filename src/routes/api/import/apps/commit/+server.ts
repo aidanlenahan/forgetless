@@ -7,7 +7,7 @@ import { stashDelete, stashGet } from '#lib/server/stash.ts';
 import { isGuestUser } from '#lib/server/demo.ts';
 import { env } from '#lib/server/env.ts';
 import { getDb } from '#lib/server/db/index.ts';
-import { countDuplicates, startAppImport } from '#lib/server/imports/jobs.ts';
+import { countDuplicates, matchProviderId, startAppImport } from '#lib/server/imports/jobs.ts';
 import { AppImportError, type ParsedImport } from '#lib/server/imports/types.ts';
 import type { AppImportCommitRequest } from '#lib/shared/types.ts';
 
@@ -44,7 +44,7 @@ export const POST: RequestHandler = async (event) => {
 			parsed,
 			categoryId: body.categoryId,
 			duplicates,
-			provider: getProvider('tmdb'),
+			provider: getProvider(matchProviderId(parsed.source) ?? ''),
 			db,
 			itemCap: guest ? env.guestItemCap : null
 		});

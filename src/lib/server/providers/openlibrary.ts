@@ -152,6 +152,17 @@ export function createOpenLibraryProvider(opts: OpenLibraryOptions): Provider {
 		return body.docs ?? [];
 	};
 
+	const toHits = (docs: OpenLibraryDoc[]) => {
+		const hits: CatalogHit[] = [];
+		for (const d of docs) {
+			const hit = mapBookHit(d);
+			if (!hit) continue;
+			seen.set(hit.externalId, d);
+			hits.push(hit);
+		}
+		return hits;
+	};
+
 	return {
 		id: 'openlibrary',
 		kinds: ['book'],
@@ -160,14 +171,12 @@ export function createOpenLibraryProvider(opts: OpenLibraryOptions): Provider {
 		async search(q: string, o: SearchOpts = {}) {
 			const query = q.trim();
 			if (!query) return [];
-			const hits: CatalogHit[] = [];
-			for (const d of await search(query, o.limit ?? 8, o.signal)) {
-				const hit = mapBookHit(d);
-				if (!hit) continue;
-				seen.set(hit.externalId, d);
-				hits.push(hit);
-			}
-			return hits;
+			return toHits(await search(query, o.limit ?? 8, o.signal));
+		},
+		async findByExternalId(source: 'imdb' | 'isbn', id: string) {
+			const isbn = id.replace(/[\s-]/g, '').toUpperCase();
+			if (source !== 'isbn' || !/^(\d{9}[\dX]|\d{13})$/.test(isbn)) return [];
+			return toHits(await search(`isbn:${isbn}`, 1));
 		},
 		async getDetails(externalId: string) {
 			const id = parseWorkId(externalId);

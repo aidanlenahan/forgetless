@@ -26,8 +26,8 @@ export interface Provider {
 	kinds: string[]; // ['movie', 'tv']
 	search(q: string, opts?: SearchOpts): Promise<CatalogHit[]>;
 	getDetails(externalId: string, kind?: string): Promise<ProviderEntry>;
-	/** Optional exact lookup by another database's id (TMDB: IMDb ids such as "tt0111161"). */
-	findByExternalId?(source: 'imdb', id: string): Promise<CatalogHit[]>;
+	/** Optional exact lookup by another database's id (TMDB: IMDb ids such as "tt0111161"; Open Library: ISBNs). */
+	findByExternalId?(source: 'imdb' | 'isbn', id: string): Promise<CatalogHit[]>;
 	attribution: { text: string; logo?: string; url: string };
 	/** How long cached details stay fresh before selectEntry refetches them (default DETAILS_TTL_MS). */
 	detailsTtlMs?: number;

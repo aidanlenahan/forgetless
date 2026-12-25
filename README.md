@@ -289,6 +289,10 @@ title and year (±1). Rows without a confident match are saved as custom items m
 links to them (the list's **Needs a match** filter), and you can link each one from its page. Without a TMDB key
 everything is imported as custom items marked "needs match".
 
+Goodreads books are matched to Open Library by ISBN, then by title and author, which adds covers, descriptions and
+page counts. Open Library limits request rates, so allow about 2 seconds a book. To add covers to books you imported
+earlier, import the same file again and choose **Add their log entries to the existing items**.
+
 Items already on the target list (same TMDB entry, same source link, or the same title) are skipped by default.
 Choose "Add their log entries to the existing items" to merge instead. Re-importing the same export doesn't
 create duplicate items or log entries.

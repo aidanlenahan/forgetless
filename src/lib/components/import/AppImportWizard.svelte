@@ -179,7 +179,10 @@
 			{/if}
 
 			<p class="xs faint">
-				{#if preview.matching}
+				{#if preview.matching && source === 'goodreads'}
+					Books are matched to Open Library for covers and details, about 2 seconds each. Anything
+					without a confident match is saved as a custom item marked “needs match”.
+				{:else if preview.matching}
 					Titles are matched to TMDB for posters and details. Anything without a confident match is
 					saved as a custom item marked “needs match”.
 				{:else if source !== 'goodreads'}
@@ -225,7 +228,9 @@
 				<li data-testid="import-created">
 					{job.created} new {job.created === 1 ? 'item' : 'items'}
 				</li>
-				{#if job.matched}<li>{job.matched} matched to TMDB</li>{/if}
+				{#if job.matched}<li>
+						{job.matched} matched to {job.source === 'goodreads' ? 'Open Library' : 'TMDB'}
+					</li>{/if}
 				{#if job.merged}<li>
 						{job.merged} existing {job.merged === 1 ? 'item' : 'items'} updated
 					</li>{/if}

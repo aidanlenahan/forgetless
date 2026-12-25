@@ -24,6 +24,9 @@ import { normTitle } from './util';
 
 const BATCH = 25;
 const CONCURRENCY = 4;
+// Open Library allows about one request a second. One book at a time leaves room for people searching.
+const BOOK_BATCH = 5;
+const BOOK_CONCURRENCY = 1;
 
 // ---------- categories ----------
 
@@ -40,6 +43,9 @@ const DEFAULT_TARGET: Record<
 		fields: [{ key: 'author', label: 'Author', type: 'text' }]
 	}
 };
+
+/** Id of the provider an app's titles are matched against. */
+export const matchProviderId = (source: AppImportSource) => DEFAULT_TARGET[source].provider;
 
 export function liveCategories(userId: string, db: DB): Category[] {
 	return db
@@ -374,12 +380,15 @@ async function runJob(
 		return out;
 	};
 
-	for (let start = 0; start < records.length; start += BATCH) {
-		const chunk = records.slice(start, start + BATCH);
+	const books = ctx.parsed.source === 'goodreads';
+	const batch = books && provider ? BOOK_BATCH : BATCH;
+	for (let start = 0; start < records.length; start += batch) {
+		const chunk = records.slice(start, start + batch);
 		// Title duplicates are known before matching; don't spend provider calls on them.
-		const entries = await mapLimit(chunk, CONCURRENCY, async (rec) => {
+		const entries = await mapLimit(chunk, books ? BOOK_CONCURRENCY : CONCURRENCY, async (rec) => {
 			const pre = idx.find(rec.title, rec.year, null, rec.source);
 			if (pre && (mode === 'skip' || !matchable(rec))) return null;
+			if (pre?.catalogEntryId && books) return null; // already linked
 			return matchRecord(rec, { db, provider, ...ctx.matchOptions });
 		});
 		const now = Date.now();
@@ -429,12 +438,14 @@ async function runJob(
 				job.done--;
 				return;
 			}
-			const needsMatch = matchable(rec) && !entry;
+			// Without Open Library, books are complete as they are (title, author, ISBN).
+			const needsMatch = matchable(rec) && !entry && (rec.kind !== 'book' || !!provider);
 			const item: Item = {
 				id: uuidv7(),
 				categoryId: category.id,
 				catalogEntryId: entry?.id ?? null,
-				title: entry?.title ?? rec.title,
+				// A work's title on Open Library can be in its original language; keep the one the user knows.
+				title: (rec.kind === 'book' ? null : entry?.title) ?? rec.title,
 				status: rec.status,
 				recommendedBy: null,
 				source: rec.source,

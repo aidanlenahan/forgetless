@@ -47,7 +47,8 @@ Tracks PRD progress. `[x]` done · `[~]` partial · `[ ]` not started.
   real Android phone.
 - [x] Books provider (`openlibrary`): `src/lib/server/providers/openlibrary.ts`. One hit per work, cover, author
   copied into the list's Author field. New users' Read list uses it; existing lists can pick it in Settings.
-  - [ ] Goodreads imports aren't matched to Open Library yet (they stay custom items, linkable one by one).
+  - [x] Goodreads imports are matched to Open Library (ISBN, then title + author). About 2 s a book because of
+    Open Library's rate limit.
 - [x] Admin page (`/admin`, admins = `APP_ADMIN_EMAILS`): on/off switches for sign-ups, demo, Google, GitHub
   and email, stored in `app_settings` key `instance` (`src/lib/server/instance.ts`). No secrets in the DB.
   Sign-ups off now also blocks new accounts from OAuth (`databaseHooks.user.create.before`).
