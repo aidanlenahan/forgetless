@@ -12,6 +12,7 @@
 	import { catalogIndex, refreshCatalogs } from '#lib/client/catalogs.svelte.ts';
 	import Icon from '#lib/components/Icon.svelte';
 	import NotificationSettings from '#lib/components/NotificationSettings.svelte';
+	import GuestUpgrade from '#lib/components/GuestUpgrade.svelte';
 	import { prefs, setShowPriority } from '#lib/client/prefs.svelte.ts';
 	import { APP_NAME } from '#lib/shared/config.ts';
 	import { PROVIDER_LABELS, OSM_ATTRIBUTION } from '#lib/client/provider.ts';
@@ -264,13 +265,7 @@
 			<strong>This is a demo account. We delete it 24 hours after it was created.</strong>
 			{#if guestExpires}<span>This one goes on {guestExpires.toLocaleString()}.</span>{/if}
 			{#if session.config.allowSignup}
-				<span
-					>To keep your lists, export them below, <button
-						type="button"
-						class="linkbtn"
-						onclick={doSignOut}>sign out</button
-					>, <a href="/signup">create an account</a> and import the file.</span
-				>
+				<span>To keep your lists, <a href="#account">create an account</a> below.</span>
 			{/if}
 		</div>
 	{/if}
@@ -497,6 +492,7 @@
 
 	<section class="card pad" id="account" aria-labelledby="acct-h">
 		<h2 id="acct-h">Account</h2>
+		{#if user?.isGuest && session.config.allowSignup}<GuestUpgrade />{/if}
 		<dl class="acct">
 			<div>
 				<dt>Email</dt>
@@ -567,18 +563,10 @@
 		align-items: flex-start;
 		gap: var(--s-1);
 	}
-	.guest a,
-	.linkbtn {
+	.guest a {
 		color: inherit;
 		text-decoration: underline;
 		font-weight: 650;
-	}
-	.linkbtn {
-		border: none;
-		background: none;
-		padding: 0;
-		font: inherit;
-		cursor: pointer;
 	}
 	.cats {
 		list-style: none;

@@ -34,7 +34,7 @@ Tracks PRD progress. `[x]` done · `[~]` partial · `[ ]` not started.
 ## Known gaps / next up
 - [x] SMTP password reset via nodemailer (Phase 3). Verified against Mailpit; real SMTP providers untested.
 - [x] Sign-in rate limits use the real client IP (`ADDRESS_HEADER` behind a proxy); X-Forwarded-For can't spoof it.
-- [ ] Guest → real account conversion in place (today: export, sign up, import).
+- [x] Demo → real account in place: Settings → Account, `POST /api/demo/upgrade`.
 - [ ] Server FTS endpoint exists (`/api/search`) but the UI uses local search only.
 - [ ] Better Auth uses scrypt for passwords (PRD said Argon2id); fine for now, revisit if desired.
 - [x] `APP_ORIGIN` is applied at runtime by `server.js`, so one published image works at any URL.

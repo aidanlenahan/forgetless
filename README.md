@@ -25,7 +25,8 @@ docker compose up --build
 ```
 
 Open <http://localhost:3000> and click **Try the demo** for a throwaway guest account with sample data (guest
-accounts are deleted after 24 hours), or sign up for a real account.
+accounts are deleted after 24 hours), or sign up for a real account. A guest who wants to keep their lists can turn
+the demo into a real account in **Settings → Account**.
 
 No config is needed. Data is stored in `./data/app.db` on the host. To change settings, create a `.env` file
 next to `docker-compose.yml` (copy [`.env.example`](.env.example)) and run `docker compose up --build -d` again.

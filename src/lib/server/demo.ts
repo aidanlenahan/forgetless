@@ -31,6 +31,59 @@ export function isGuestUser(userId: string, db: DB = getDb()): boolean {
 	return !!r?.is_guest;
 }
 
+export class DemoUpgradeError extends Error {
+	constructor(
+		message: string,
+		public status = 400
+	) {
+		super(message);
+	}
+}
+
+export interface UpgradeInput {
+	email: string;
+	password: string;
+	name: string;
+}
+
+/** Validates a demo → account request with the same rules as sign-up. */
+export function parseUpgrade(body: unknown): UpgradeInput {
+	const b = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
+	const email = typeof b.email === 'string' ? b.email.trim().toLowerCase() : '';
+	if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.endsWith('.invalid'))
+		throw new DemoUpgradeError('Enter a valid email address');
+	const password = typeof b.password === 'string' ? b.password : '';
+	if (password.length < 8) throw new DemoUpgradeError('Use a password with at least 8 characters');
+	if (password.length > 128) throw new DemoUpgradeError('Use a password of at most 128 characters');
+	const name = typeof b.name === 'string' ? b.name.trim().slice(0, 100) : '';
+	return { email, password, name: name || email.split('@')[0] };
+}
+
+/** Makes a guest a normal user in place: new email, name and password, and no expiry. */
+export function upgradeGuest(
+	userId: string,
+	to: { email: string; name: string; passwordHash: string },
+	db: DB = getDb(),
+	now = Date.now()
+) {
+	db.sqlite.transaction(() => {
+		if (!isGuestUser(userId, db)) throw new DemoUpgradeError('This is not a demo account', 409);
+		if (db.sqlite.prepare('SELECT 1 FROM user WHERE email = ?').get(to.email))
+			throw new DemoUpgradeError('That email already has an account. Sign in instead.', 409);
+		const { changes } = db.sqlite
+			.prepare(
+				"UPDATE account SET password = ?, updated_at = ? WHERE user_id = ? AND provider_id = 'credential'"
+			)
+			.run(to.passwordHash, now, userId);
+		if (!changes) throw new Error('demo account has no password login');
+		db.sqlite
+			.prepare(
+				'UPDATE user SET email = ?, name = ?, is_guest = 0, guest_expires_at = NULL, updated_at = ? WHERE id = ?'
+			)
+			.run(to.email, to.name, now, userId);
+	})();
+}
+
 /**
  * How many non-deleted items the user would have after applying `mutations` — counting only items that
  * don't exist yet and aren't tombstones. Used to enforce env.guestItemCap.

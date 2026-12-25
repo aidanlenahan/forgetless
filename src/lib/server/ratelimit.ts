@@ -62,6 +62,8 @@ const makeLimits = () => ({
 	catalogWriteUser: new TokenBucket(30, HOUR),
 	catalogSearchUser: new TokenBucket(240, MIN),
 	demoIp: new TokenBucket(10, HOUR),
+	/** demo account → real account (hashes a password) */
+	demoUpgradeIp: new TokenBucket(10, HOUR),
 	/** notification settings reads/writes, previews, push (un)subscribe */
 	notifyUser: new TokenBucket(60, MIN),
 	/** "Send test" (real emails / pushes) */

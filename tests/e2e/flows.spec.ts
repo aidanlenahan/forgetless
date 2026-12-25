@@ -70,6 +70,33 @@ test('demo guest flow shows seeded data', async ({ page }) => {
 	await expect(page.getByRole('strong').filter({ hasText: 'Demo account' })).toBeVisible();
 });
 
+test('a demo account can become a real one and keep its lists', async ({ page }) => {
+	await page.goto('/');
+	await page.getByTestId('demo-button').click();
+	await expect(page.getByTestId('item-card').first()).toBeVisible({ timeout: 15_000 });
+	const before = (await serverItems(page)).length;
+
+	await page.goto('/settings#account');
+	const email = `kept-${Date.now()}@example.test`;
+	await page.getByLabel('Email', { exact: true }).fill(email);
+	await page.getByLabel('Password').fill('correct horse battery');
+	await page.getByRole('button', { name: 'Create account' }).click();
+	await expect(page.getByTestId('guest-upgrade')).toHaveCount(0);
+	await expect(page.locator('#account')).toContainText('Standard');
+	expect((await serverItems(page)).length).toBe(before);
+
+	// The new password works after signing out.
+	await page.locator('#account').getByRole('button', { name: 'Sign out' }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Sign out' }).click();
+	await expect(page.getByTestId('demo-button')).toBeVisible();
+	await page.goto('/login');
+	await page.getByTestId('auth-email').fill(email);
+	await page.getByTestId('auth-password').fill('correct horse battery');
+	await page.getByTestId('auth-submit').click();
+	await expect(page.getByTestId('item-card').first()).toBeVisible({ timeout: 15_000 });
+	await expect(page.getByRole('strong').filter({ hasText: 'Demo account' })).toHaveCount(0);
+});
+
 test('multiple log entries on an item', async ({ page }) => {
 	await signUp(page);
 	await page.getByTestId('capture-open').click();
