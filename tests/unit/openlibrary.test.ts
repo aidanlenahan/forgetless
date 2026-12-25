@@ -67,6 +67,20 @@ describe('mapping', () => {
 		expect(cleanDescription(undefined)).toBeNull();
 	});
 
+	it('turns Markdown descriptions into plain text and shortens long ones', () => {
+		expect(
+			cleanDescription(
+				'[Comment by A. Critic](https://x.test/a):\n> A *great* book.\n> **Read it.**\n\n[1]: https://x.test/b'
+			)
+		).toBe('Comment by A. Critic:\nA great book.\nRead it.');
+		expect(cleanDescription('Find snake_case_name [sic] at 3 * 4.')).toBe(
+			'Find snake_case_name [sic] at 3 * 4.'
+		);
+		const long = cleanDescription('One more sentence. '.repeat(200))!;
+		expect(long.length).toBeLessThanOrEqual(1200);
+		expect(long.endsWith('sentence.')).toBe(true);
+	});
+
 	it('accepts work ids only', () => {
 		expect(parseWorkId('/works/OL453936W')).toBe('OL453936W');
 		for (const bad of ['OL1A', '../admin', 'OL1W/../x', ''])

@@ -74,16 +74,38 @@ export function mapBookHit(d: OpenLibraryDoc): CatalogHit | null {
 	};
 }
 
+const MAX_DESCRIPTION = 1200;
+
+/** Descriptions are Markdown; the app shows plain text. */
+const stripMarkdown = (s: string) =>
+	s
+		.replace(/!?\[([^\]]*)\]\s?(\([^)\s]*\)|\[[^\]]*\])/g, '$1')
+		.replace(/^\s*\[[^\]]+\]:\s*\S+.*$/gm, '')
+		.replace(/^[ \t]*(>[ \t]*)+/gm, '')
+		.replace(/^#{1,6}\s+/gm, '')
+		.replace(/(\*\*|__)(?=\S)(.+?)\1/g, '$2')
+		.replace(/(^|[\s("“])([*_])(?=\S)(.+?)\2(?=[\s.,;:!?)"”]|$)/gm, '$1$3');
+
+/** Cuts a long text after the last full sentence that fits. */
+function shorten(s: string, max: number): string {
+	if (s.length <= max) return s;
+	const cut = s.slice(0, max);
+	const end = Math.max(...['. ', '! ', '? ', '.\n', '!\n', '?\n'].map((x) => cut.lastIndexOf(x)));
+	return end > max / 2 ? cut.slice(0, end + 1) : `${cut.slice(0, cut.lastIndexOf(' ')).trim()}…`;
+}
+
 /** Descriptions often end with a source link or a list of related editions after a "----" rule. */
 export function cleanDescription(d: OpenLibraryWork['description']): string | null {
 	const text = typeof d === 'string' ? d : d?.value;
-	return (
-		text
-			?.replace(/\r\n/g, '\n')
-			.split(/\n\s*-{4,}/)[0]
-			.replace(/\(\[source\]\[\d+\]\)|\[source\]\[\d+\]/gi, '')
-			.trim() || null
-	);
+	if (!text) return null;
+	const body = text
+		.replace(/\r\n/g, '\n')
+		.split(/\n\s*-{4,}/)[0]
+		.replace(/\(\[source\]\[\d+\]\)|\[source\]\[\d+\]/gi, '');
+	const plain = stripMarkdown(body)
+		.replace(/\n{3,}/g, '\n\n')
+		.trim();
+	return shorten(plain, MAX_DESCRIPTION) || null;
 }
 
 export function mapBookDetails(
