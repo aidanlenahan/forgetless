@@ -6,6 +6,7 @@ import { getDb, schema } from './db';
 import { APIError } from 'better-auth/api';
 import { env } from './env';
 import { instanceSettings } from './instance';
+import { CLIENT_IP_HEADER } from './ratelimit';
 
 /** Guest (demo) accounts get emails on this reserved domain; they're allowed even with sign-ups off. */
 export const GUEST_EMAIL_DOMAIN = '@demo.invalid';
@@ -45,6 +46,8 @@ function createAuth() {
 				guestExpiresAt: { type: 'date', required: false, input: false }
 			}
 		},
+		// Without this every visitor shares one rate-limit bucket, or picks their own via X-Forwarded-For.
+		advanced: { ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] } },
 		session: { expiresIn: 60 * 60 * 24 * 60, updateAge: 60 * 60 * 24 },
 		rateLimit: env.authRateLimitMax
 			? {

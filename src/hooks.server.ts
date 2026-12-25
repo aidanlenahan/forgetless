@@ -8,6 +8,7 @@ import { purgeExpiredGuests } from '#lib/server/demo.ts';
 import { runBackup } from '#lib/server/backup.ts';
 import { getDb } from '#lib/server/db/index.ts';
 import { env } from '#lib/server/env.ts';
+import { CLIENT_IP_HEADER, clientIp } from '#lib/server/ratelimit.ts';
 import { startScheduler } from '#lib/server/notify/scheduler.ts';
 
 /** Runs once before the first request: purge expired guest accounts and make the daily backup (both then
@@ -80,6 +81,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 	}
 
+	event.request.headers.set(CLIENT_IP_HEADER, clientIp(event));
 	const auth = getAuth();
 	const session = await auth.api.getSession({ headers: event.request.headers });
 	event.locals.user = session?.user ?? null;

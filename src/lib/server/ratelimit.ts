@@ -72,6 +72,9 @@ const makeLimits = () => ({
 // Merge so buckets added later still appear after a dev hot reload kept the old object.
 export const limits = (g.__appLimits = { ...makeLimits(), ...g.__appLimits });
 
+/** Set on auth requests by hooks.server.ts, replacing anything the client sent, so it can't be spoofed. */
+export const CLIENT_IP_HEADER = 'x-forgetless-client-ip';
+
 export function clientIp(event: Pick<RequestEvent, 'getClientAddress'>): string {
 	try {
 		return event.getClientAddress();

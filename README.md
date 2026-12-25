@@ -360,7 +360,7 @@ With Cloudflare Tunnel you can host on your own machine or VM without opening po
    then `docker compose up --build -d`.
 2. Create a tunnel (`cloudflared tunnel create forgetless`) and route the hostname to `http://localhost:3000`
    (or to `http://app:3000` if `cloudflared` runs in the same compose network).
-3. Optional: set `ADDRESS_HEADER=cf-connecting-ip` so rate limits see the real client IP.
+3. Set `ADDRESS_HEADER=cf-connecting-ip` in `.env`. Without it, all visitors share one sign-in rate limit.
 4. For a public demo instance, also set `APP_ALLOW_SIGNUP=false`.
 
 ## License

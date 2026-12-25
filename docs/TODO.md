@@ -33,7 +33,7 @@ Tracks PRD progress. `[x]` done · `[~]` partial · `[ ]` not started.
 
 ## Known gaps / next up
 - [x] SMTP password reset via nodemailer (Phase 3). Verified against Mailpit; real SMTP providers untested.
-- [ ] Behind Cloudflare: configure Better Auth `advanced.ipAddress` headers (`cf-connecting-ip`) so IP rate limits work.
+- [x] Sign-in rate limits use the real client IP (`ADDRESS_HEADER` behind a proxy); X-Forwarded-For can't spoof it.
 - [ ] Guest → real account conversion in place (today: export, sign up, import).
 - [ ] Server FTS endpoint exists (`/api/search`) but the UI uses local search only.
 - [ ] Better Auth uses scrypt for passwords (PRD said Argon2id); fine for now, revisit if desired.
