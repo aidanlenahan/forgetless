@@ -1,7 +1,7 @@
 # Forgetless
 
 Save the shows, books, restaurants and places people tell you to try, and who told you about each one.
-Type a title and it's saved in a couple of seconds, with TMDB autocomplete for movies and TV. Add who
+Type a title and it's saved in a couple of seconds, with autocomplete for movies, TV, books and places. Add who
 recommended it and why, log it when you've watched, read or eaten it, and let "Pick for me" choose tonight's
 movie. Forgetless is an installable PWA that works offline: your lists stay readable without a connection, and
 anything you add offline syncs when you're back. You can host it yourself as one Docker container with one
@@ -88,6 +88,15 @@ For a busy or private instance, run your own Photon (see the
 planet index) and point `PHOTON_URL` at it. Do the same for Nominatim with `NOMINATIM_URL`, or set it to `off`.
 Set `APP_PLACES_ENABLED=false` to turn places off entirely.
 
+### Books (Read autocomplete)
+
+New accounts get a **Read** list linked to [Open Library](https://openlibrary.org/), which needs no key. Picking a
+book saves its cover, description and page count, and fills in the list's Author field. For an existing list,
+pick **Books (Open Library)** under **Settings → Lists → Database**.
+
+The server sends at most 1 request per second to Open Library, or about 3 if you set `APP_CONTACT_EMAIL` (their
+limit for clients that identify themselves). Set `OPENLIBRARY_URL=off` to turn books off.
+
 ### Running on another host, port or behind a proxy
 
 `APP_ORIGIN` must be the URL people type into the browser, for example `https://forgetless.example.com`. It's
@@ -137,7 +146,8 @@ All settings come from environment variables (see [`.env.example`](.env.example)
 | `APP_PLACES_ENABLED` | `true` | Places autocomplete (OpenStreetMap) for Eat, Visit and Drink. |
 | `PHOTON_URL` | `https://photon.komoot.io` | Photon server used for place search. Point it at your own for heavy use. |
 | `NOMINATIM_URL` | `https://nominatim.openstreetmap.org` | Nominatim server for place details (`/lookup`, max 1 req/s). `off` skips it. |
-| `APP_CONTACT_EMAIL` | _(empty)_ | Contact sent to Nominatim in the User-Agent and `email` parameter, as its usage policy asks. |
+| `OPENLIBRARY_URL` | `https://openlibrary.org` | Open Library server for book search. `off` turns books off. |
+| `APP_CONTACT_EMAIL` | _(empty)_ | Contact sent to Nominatim (User-Agent and `email` parameter) and Open Library (User-Agent), as they ask. |
 | `APP_MAP_TILES_URL` | `https://tile.openstreetmap.org/{z}/{x}/{y}.png` | Map tiles on place pages. `off` hides the map. |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | _(empty)_ | Google OAuth. It's enabled only when both are set. Redirect URI: `<APP_ORIGIN>/api/auth/callback/google`. |
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | _(empty)_ | GitHub OAuth. It's enabled only when both are set. Callback URL: `<APP_ORIGIN>/api/auth/callback/github`. |
@@ -348,6 +358,8 @@ contributions will require signing a CLA (see [docs/PRD.md](docs/PRD.md) §11).
 ## Attribution
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+Book data and covers from [Open Library](https://openlibrary.org/).
 
 Place data and map tiles © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under
 the Open Database License. Place search by [Photon](https://photon.komoot.io/) (komoot).

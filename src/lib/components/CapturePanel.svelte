@@ -13,7 +13,8 @@
 	import {
 		searchProvider,
 		selectProviderHit,
-		kindLabel,
+		entryMeta,
+		PROVIDER_SHORT,
 		providerEnabled,
 		placePreference,
 		OSM_ATTRIBUTION
@@ -86,6 +87,7 @@
 	const online = $derived($syncStatus.online);
 	const providerId = $derived(category?.provider ?? null);
 	const providerOn = $derived(providerEnabled(session.config, providerId));
+	const providerName = $derived(PROVIDER_SHORT[providerId ?? ''] ?? 'the database');
 	const isPlaces = $derived(providerOn && providerId === 'osm');
 	const prefer = $derived(isPlaces ? placePreference(category) : null);
 	$effect(() => {
@@ -216,6 +218,13 @@
 		};
 	}
 
+	/** Books: copy the author into the list's Author field, when it has one. */
+	function authorField(entry: CatalogEntry): Record<string, unknown> | undefined {
+		const author = entry.source === 'openlibrary' ? entry.data?.author : null;
+		const field = category?.fieldSchema.find((f) => f.type === 'text' && /^authors?$/i.test(f.key));
+		return author && field ? { [field.key]: author } : undefined;
+	}
+
 	async function draftFromHit(hit: CatalogHit): Promise<Draft> {
 		selecting = hit.externalId;
 		try {
@@ -225,10 +234,8 @@
 				catalogEntryId: entry.id,
 				needsMatch: false,
 				imageUrl: entry.imageUrl,
-				sub:
-					entry.source === 'osm'
-						? entry.subtitle || kindLabel(entry.kind)
-						: [entry.year, kindLabel(entry.kind)].filter(Boolean).join(' · ')
+				sub: entryMeta(entry),
+				customFields: authorField(entry)
 			};
 		} catch {
 			toast("Couldn't load details. Saving as custom; you can link the match later.", {
@@ -478,7 +485,7 @@
 
 				{#if providerOn}
 					<div class="group" role="presentation" data-testid="provider-group">
-						{isPlaces ? 'Places' : 'From TMDB'}
+						{isPlaces ? 'Places' : `From ${providerName}`}
 						{#if pstate === 'loading'}<span class="spinner" aria-label="Searching"></span>{/if}
 						{#if isPlaces}
 							<span class="grow"></span>
@@ -508,7 +515,7 @@
 						</div>
 					{:else if pstate === 'done' && !hits.length}
 						<div class="note">
-							{isPlaces ? 'No places by that name.' : 'TMDB has nothing by that name.'}
+							{isPlaces ? 'No places by that name.' : `${providerName} has nothing by that name.`}
 						</div>
 					{/if}
 					{#if online}
@@ -533,11 +540,7 @@
 								{/if}
 								<span class="grow">
 									<span class="t truncate">{hit.title}</span>
-									<span class="m truncate"
-										>{hit.source === 'osm'
-											? hit.subtitle || kindLabel(hit.kind)
-											: [hit.year, kindLabel(hit.kind)].filter(Boolean).join(' · ')}</span
-									>
+									<span class="m truncate">{entryMeta(hit)}</span>
 								</span>
 								{#if selecting === hit.externalId}<span class="spinner"></span>{/if}
 							</div>

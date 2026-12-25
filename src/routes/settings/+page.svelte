@@ -339,6 +339,10 @@
 							<span class="xs faint" title="Set APP_PLACES_ENABLED=true on the server"
 								>Places are turned off on this server</span
 							>
+						{:else if c.provider === 'openlibrary' && !session.config.providers.openlibrary}
+							<span class="xs faint" title="OPENLIBRARY_URL is off on the server"
+								>Books are turned off on this server</span
+							>
 						{/if}
 						<div class="grow"></div>
 						<button
@@ -514,7 +518,9 @@
 
 	<p class="xs faint about">
 		{APP_NAME}. Movie and TV data comes from TMDB. This product uses the TMDB API but is not
-		endorsed or certified by TMDB. Place data
+		endorsed or certified by TMDB. Book data comes from
+		<a href="https://openlibrary.org/" target="_blank" rel="noopener noreferrer">Open Library</a>.
+		Place data
 		<a href={OSM_ATTRIBUTION.url} target="_blank" rel="noopener noreferrer"
 			>{OSM_ATTRIBUTION.text}</a
 		>, under the Open Database License.

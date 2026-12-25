@@ -1,11 +1,12 @@
 <script lang="ts">
-	// Link a custom / needs-match item to a provider entry (TMDB title or OpenStreetMap place).
+	// Link a custom / needs-match item to a provider entry (TMDB title, book or place).
 	import Modal from './Modal.svelte';
 	import Poster from './Poster.svelte';
 	import {
 		searchProvider,
 		selectProviderHit,
-		kindLabel,
+		entryMeta,
+		PROVIDER_SHORT,
 		placePreference,
 		OSM_ATTRIBUTION
 	} from '#lib/client/provider.ts';
@@ -18,14 +19,14 @@
 	interface Props {
 		open: boolean;
 		item: Item;
-		/** Provider id of the item's category ('tmdb' or 'osm'). */
+		/** Provider id of the item's category ('tmdb', 'openlibrary' or 'osm'). */
 		provider?: string;
 		onclose: () => void;
 	}
 	let { open, item, provider = 'tmdb', onclose }: Props = $props();
 	const places = $derived(provider === 'osm');
 	const category = $derived(store.categoryById.get(item.categoryId));
-	const name = $derived(places ? 'OpenStreetMap' : 'TMDB');
+	const name = $derived(PROVIDER_SHORT[provider] ?? 'the database');
 	$effect(() => {
 		if (open && places) void ensurePosition();
 	});
@@ -84,7 +85,7 @@
 				catalogEntryId: entry.id,
 				needsMatch: false
 			});
-			toast(places ? 'Linked to the place' : 'Linked to TMDB', { kind: 'success' });
+			toast(places ? 'Linked to the place' : `Linked to ${name}`, { kind: 'success' });
 			onclose();
 		} catch (e) {
 			toast(e instanceof Error ? e.message : "Couldn't link it", { kind: 'error' });
@@ -96,7 +97,7 @@
 
 <Modal
 	{open}
-	title={places ? 'Link to a place' : 'Find it on TMDB'}
+	title={places ? 'Link to a place' : `Find it on ${name}`}
 	size="md"
 	placement="top"
 	{onclose}
@@ -110,7 +111,7 @@
 				bind:value={q}
 				aria-label="Search {name}"
 				data-autofocus
-				placeholder={places ? 'Search places' : 'Search TMDB'}
+				placeholder={places ? 'Search places' : `Search ${name}`}
 			/>
 			{#if loading}<span class="spinner"></span>{/if}
 		</div>
@@ -132,18 +133,14 @@
 						{/if}
 						<span class="grow">
 							<span class="t">{hit.title}</span>
-							<span class="m"
-								>{places
-									? hit.subtitle || kindLabel(hit.kind)
-									: [hit.year, kindLabel(hit.kind)].filter(Boolean).join(' · ')}</span
-							>
+							<span class="m">{entryMeta(hit)}</span>
 						</span>
 						{#if selecting === hit.externalId}<span class="spinner"></span>{/if}
 					</button>
 				</li>
 			{:else}
 				{#if !loading && !error && q.trim().length >= 2}<li class="small muted">
-						{places ? 'No places by that name.' : 'TMDB has nothing by that name.'}
+						{places ? 'No places by that name.' : `${name} has nothing by that name.`}
 					</li>{/if}
 			{/each}
 		</ul>

@@ -8,6 +8,7 @@ import { toCatalogEntry, upsertCatalogEntries } from '../repo';
 import type { CatalogEntry, CatalogHit } from '../../shared/types';
 import { createTmdbProvider } from './tmdb';
 import { createPlacesProvider } from './places';
+import { createOpenLibraryProvider } from './openlibrary';
 import type { Provider, SearchOpts } from './types';
 
 export type { Provider, SearchOpts, ProviderEntry, PlacePreference } from './types';
@@ -36,12 +37,17 @@ export function getProviders(): Map<string, Provider> {
 					userAgent: placesUserAgent()
 				})
 			);
+		if (env.openLibraryUrl)
+			m.set(
+				'openlibrary',
+				createOpenLibraryProvider({ baseUrl: env.openLibraryUrl, userAgent: placesUserAgent() })
+			);
 		g.__appProviders = m;
 	}
 	return g.__appProviders;
 }
 
-/** Nominatim's usage policy asks for a User-Agent that identifies the application. */
+/** Nominatim and Open Library ask for a User-Agent that identifies the application. */
 export function placesUserAgent(version = env.appVersion, email = env.places.contactEmail) {
 	return `Forgetless/${version} (+self-hosted; ${email ? email : 'set APP_CONTACT_EMAIL'})`;
 }

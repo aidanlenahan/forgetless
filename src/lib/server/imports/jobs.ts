@@ -36,7 +36,7 @@ const DEFAULT_TARGET: Record<
 	goodreads: {
 		name: 'Read',
 		icon: '📚',
-		provider: null,
+		provider: 'openlibrary',
 		fields: [{ key: 'author', label: 'Author', type: 'text' }]
 	}
 };

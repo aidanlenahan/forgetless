@@ -13,7 +13,7 @@ export const DEFAULT_CATEGORIES: {
 	{
 		name: 'Read',
 		icon: '📚',
-		provider: null,
+		provider: 'openlibrary',
 		fieldSchema: [{ key: 'author', label: 'Author', type: 'text' }]
 	},
 	{

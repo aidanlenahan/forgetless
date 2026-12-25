@@ -10,7 +10,8 @@ export class Throttle {
 		public readonly intervalMs: number,
 		public readonly maxWaitMs = 3000,
 		private now: () => number = Date.now,
-		private sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms))
+		private sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),
+		private label = 'Place'
 	) {}
 
 	/** How long a call made now would wait for its slot. */
@@ -23,7 +24,7 @@ export class Throttle {
 		const t = this.now();
 		const at = Math.max(t, this.next);
 		if (at - t > this.maxWaitMs) {
-			const err = new ProviderError('Place search is busy, try again in a moment', 503);
+			const err = new ProviderError(`${this.label} search is busy, try again in a moment`, 503);
 			err.retryAfter = Math.ceil((at - t) / 1000);
 			throw err;
 		}

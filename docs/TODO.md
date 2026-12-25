@@ -39,9 +39,12 @@ Tracks PRD progress. `[x]` done · `[~]` partial · `[ ]` not started.
 - [ ] Better Auth uses scrypt for passwords (PRD said Argon2id); fine for now, revisit if desired.
 - [x] `APP_ORIGIN` is applied at runtime by `server.js`, so one published image works at any URL.
 - [x] Image published to GHCR (and Docker Hub when configured) by `.github/workflows/publish.yml`.
-- [ ] Phase 2: Open Library, share target, nightly backups (see below). Priority and the admin page are done.
+- [ ] Phase 2: nightly backups. Open Library and the share target are done (see below). Priority and the admin page are done.
 
 ## Phase 2: Get data in
+- [x] Books provider (`openlibrary`): `src/lib/server/providers/openlibrary.ts`. One hit per work, cover, author
+  copied into the list's Author field. New users' Read list uses it; existing lists can pick it in Settings.
+  - [ ] Goodreads imports aren't matched to Open Library yet (they stay custom items, linkable one by one).
 - [x] Admin page (`/admin`, admins = `APP_ADMIN_EMAILS`): on/off switches for sign-ups, demo, Google, GitHub
   and email, stored in `app_settings` key `instance` (`src/lib/server/instance.ts`). No secrets in the DB.
   Sign-ups off now also blocks new accounts from OAuth (`databaseHooks.user.create.before`).

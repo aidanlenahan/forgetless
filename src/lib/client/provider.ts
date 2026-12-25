@@ -1,4 +1,4 @@
-// Client wrappers for the server-side provider proxy (TMDB, places from OpenStreetMap).
+// Client wrappers for the server-side provider proxy (TMDB, OpenStreetMap places, Open Library books).
 import { localDb } from './db';
 import type { CatalogEntry, CatalogHit } from '../shared/types';
 import type { PlacePreference } from '../shared/places';
@@ -62,6 +62,7 @@ export async function selectProviderHit(
 export const KIND_LABELS: Record<string, string> = {
 	movie: 'Movie',
 	tv: 'TV',
+	book: 'Book',
 	catalog: 'Catalog',
 	restaurant: 'Restaurant',
 	fast_food: 'Fast food',
@@ -74,7 +75,8 @@ export const KIND_LABELS: Record<string, string> = {
 /** Human names for category databases (Settings, capture, link modal). */
 export const PROVIDER_LABELS: Record<string, string> = {
 	tmdb: 'TMDB (movies & TV)',
-	osm: 'Places (OpenStreetMap)'
+	osm: 'Places (OpenStreetMap)',
+	openlibrary: 'Books (Open Library)'
 };
 /** Is provider `id` enabled on this server (per /api/config)? */
 export function providerEnabled(
@@ -84,7 +86,11 @@ export function providerEnabled(
 	return !!id && !!config.providers[id];
 }
 
-export const PROVIDER_SHORT: Record<string, string> = { tmdb: 'TMDB', osm: 'OpenStreetMap' };
+export const PROVIDER_SHORT: Record<string, string> = {
+	tmdb: 'TMDB',
+	osm: 'OpenStreetMap',
+	openlibrary: 'Open Library'
+};
 
 export { OSM_ATTRIBUTION, placePreference, type PlacePreference } from '../shared/places';
 export const kindLabel = (k: string | null | undefined) => (k ? (KIND_LABELS[k] ?? k) : '');
@@ -99,6 +105,7 @@ export function entryMeta(
 	if (!e) return '';
 	// Place subtitles already read "Ramen · East Village, New York".
 	if (e.source === 'osm') return e.subtitle?.trim() || kindLabel(e.kind);
+	if (e.source === 'openlibrary') return [e.subtitle?.trim(), e.year].filter(Boolean).join(' · ');
 	const parts: string[] = [];
 	if (e.year) parts.push(String(e.year));
 	if (e.kind) parts.push(kindLabel(e.kind));

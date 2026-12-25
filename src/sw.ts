@@ -68,6 +68,22 @@ registerRoute(
 	})
 );
 
+// Book covers (Open Library redirects these to archive.org, so the responses are opaque).
+registerRoute(
+	({ url }) => url.origin === 'https://covers.openlibrary.org',
+	new CacheFirst({
+		cacheName: 'book-covers',
+		plugins: [
+			new CacheableResponsePlugin({ statuses: [0, 200] }),
+			new ExpirationPlugin({
+				maxEntries: 100,
+				maxAgeSeconds: 60 * 60 * 24 * 60,
+				purgeOnQuotaError: true
+			})
+		]
+	})
+);
+
 // Map tiles on place pages (tile.openstreetmap.org or APP_MAP_TILES_URL): CacheFirst, small and short-lived,
 // so revisiting a place doesn't refetch its 9 tiles (OSM tile usage policy asks clients to cache).
 registerRoute(

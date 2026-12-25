@@ -45,6 +45,8 @@ export const env = {
 		nominatimUrl: url(e.NOMINATIM_URL, 'https://nominatim.openstreetmap.org'),
 		contactEmail: e.APP_CONTACT_EMAIL || ''
 	},
+	/** Books provider ('openlibrary'), no key needed; "off" disables it. */
+	openLibraryUrl: url(e.OPENLIBRARY_URL, 'https://openlibrary.org'),
 	/** Map tiles on place pages ({z}/{x}/{y}); "off" hides the map. */
 	mapTilesUrl: url(e.APP_MAP_TILES_URL, 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
 	appVersion: e.npm_package_version || '0.0.1',
@@ -67,7 +69,11 @@ export function publicConfig(s: {
 		allowSignup: s.allowSignup,
 		demoEnabled: s.demoEnabled,
 		oauth: { google: s.google, github: s.github },
-		providers: { tmdb: !!env.tmdbKey, osm: env.places.enabled && !!env.places.photonUrl },
+		providers: {
+			tmdb: !!env.tmdbKey,
+			osm: env.places.enabled && !!env.places.photonUrl,
+			openlibrary: !!env.openLibraryUrl
+		},
 		mapTilesUrl: env.mapTilesUrl,
 		passwordResetEmail: s.email,
 		notifications: { email: s.email, push: true }

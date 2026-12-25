@@ -105,6 +105,7 @@
 	// Places (OSM) have no artwork, so a poster grid only makes sense when some entry has an image.
 	const hasPosters = $derived(
 		category?.provider === 'tmdb' ||
+			category?.provider === 'openlibrary' ||
 			scope.some((i) => i.catalogEntryId && store.catalog.get(i.catalogEntryId)?.imageUrl)
 	);
 </script>

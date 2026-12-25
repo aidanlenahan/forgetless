@@ -18,7 +18,7 @@ export interface ClientConfig {
 	allowSignup: boolean;
 	demoEnabled: boolean;
 	oauth: { google: boolean; github: boolean };
-	providers: { tmdb: boolean; osm?: boolean };
+	providers: { tmdb: boolean; osm?: boolean; openlibrary?: boolean };
 	/** Tile URL template for place maps ({z}/{x}/{y}); null hides maps. */
 	mapTilesUrl?: string | null;
 	passwordResetEmail: boolean;
@@ -32,7 +32,7 @@ const defaultConfig: ClientConfig = {
 	allowSignup: true,
 	demoEnabled: false,
 	oauth: { google: false, github: false },
-	providers: { tmdb: false, osm: false },
+	providers: { tmdb: false, osm: false, openlibrary: false },
 	mapTilesUrl: null,
 	passwordResetEmail: false,
 	notifications: { email: false, push: false }

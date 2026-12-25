@@ -54,6 +54,10 @@
 			(!item.catalogEntryId || item.needsMatch)
 	);
 	const isTmdb = $derived(entry?.source === 'tmdb');
+	const matchName = $derived(PROVIDER_SHORT[category?.provider ?? 'tmdb'] ?? 'TMDB');
+	const bookUrl = $derived(
+		entry?.source === 'openlibrary' ? `https://openlibrary.org/works/${entry.externalId}` : null
+	);
 	const matchOsm = $derived(category?.provider === 'osm');
 	const isPlace = $derived(entry?.source === 'osm');
 	const place = $derived(isPlace ? placeData(entry?.data) : null);
@@ -162,6 +166,7 @@
 				'Runtime',
 				`${Math.floor(runtime / 60) ? `${Math.floor(runtime / 60)}h ` : ''}${runtime % 60}m`
 			]);
+		if (typeof data.pages === 'number') out.push(['Pages', String(data.pages)]);
 		const seasons = data.numberOfSeasons ?? data.number_of_seasons ?? data.seasons;
 		if (typeof seasons === 'number') out.push(['Seasons', String(seasons)]);
 		const director = data.director ?? names(data.directors);
@@ -287,9 +292,8 @@
 							You saved this offline as a custom item. Link it to a place to get the address and
 							map.
 						{:else}
-							You saved this offline as a custom item. Link it to {PROVIDER_SHORT[
-								category?.provider ?? 'tmdb'
-							] ?? 'TMDB'} to get the poster and details.
+							You saved this offline as a custom item. Link it to {matchName} to get the
+							{matchName === 'TMDB' ? 'poster' : 'cover'} and details.
 						{/if}
 					</p>
 				{/if}
@@ -300,7 +304,7 @@
 						onclick={() => (linkOpen = true)}
 						data-testid="link-match"
 						><Icon name={matchOsm ? 'pin' : 'link'} size={15} />
-						{matchOsm ? 'Link to a place' : 'Link to TMDB'}</button
+						{matchOsm ? 'Link to a place' : `Link to ${matchName}`}</button
 					>
 				{/if}
 			</div>
@@ -399,6 +403,14 @@
 		{:else if isTmdb}
 			<p class="attr xs faint">
 				This product uses the TMDB API but is not endorsed or certified by TMDB.
+			</p>
+		{/if}
+
+		{#if bookUrl}
+			<p class="attr xs faint" data-testid="book-attribution">
+				Book data from <a href={bookUrl} target="_blank" rel="noopener noreferrer"
+					>Open Library <Icon name="external" size={12} /></a
+				>
 			</p>
 		{/if}
 
