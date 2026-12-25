@@ -12,6 +12,8 @@ export const env = {
 	authSecret:
 		e.APP_AUTH_SECRET ?? e.BETTER_AUTH_SECRET ?? 'dev-insecure-secret-change-me-please-0123456789',
 	dbPath: e.APP_DB_PATH ?? './data/app.db',
+	/** Daily snapshots kept in <data dir>/backups. 0 turns backups off. */
+	backupKeep: /^\d+$/.test(e.APP_BACKUP_KEEP?.trim() ?? '') ? Number(e.APP_BACKUP_KEEP) : 7,
 	allowSignup: bool(e.APP_ALLOW_SIGNUP, true),
 	/** Emails (comma-separated) that can open /admin. Empty = no admin page. */
 	adminEmails: (e.APP_ADMIN_EMAILS ?? '')

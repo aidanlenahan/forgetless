@@ -1,13 +1,17 @@
 import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
+import { dirname, join, resolve as resolvePath } from 'node:path';
 import { building } from '$app/env';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
 import { getAuth } from '#lib/server/auth.ts';
 import { instanceSettings } from '#lib/server/instance.ts';
 import { purgeExpiredGuests } from '#lib/server/demo.ts';
+import { runBackup } from '#lib/server/backup.ts';
+import { getDb } from '#lib/server/db/index.ts';
+import { env } from '#lib/server/env.ts';
 import { startScheduler } from '#lib/server/notify/scheduler.ts';
 
-/** Runs once before the first request: purge expired guest accounts (then hourly) and start the
- * notification scheduler. */
+/** Runs once before the first request: purge expired guest accounts and make the daily backup (both then
+ * checked hourly), and start the notification scheduler. */
 export const init: ServerInit = () => {
 	if (building) return;
 	const purge = () => {
@@ -18,10 +22,27 @@ export const init: ServerInit = () => {
 			console.error('[demo] guest purge failed', err);
 		}
 	};
-	purge();
+	const backup = () => {
+		if (env.dbPath === ':memory:') return;
+		try {
+			const file = runBackup(
+				getDb().sqlite,
+				join(dirname(resolvePath(env.dbPath)), 'backups'),
+				env.backupKeep
+			);
+			if (file) console.log(`[backup] wrote ${file}`);
+		} catch (err) {
+			console.error('[backup] failed', err);
+		}
+	};
+	const hourly = () => {
+		purge();
+		backup();
+	};
+	hourly();
 	const g = globalThis as unknown as { __appPurgeTimer?: ReturnType<typeof setInterval> };
 	if (g.__appPurgeTimer) clearInterval(g.__appPurgeTimer); // dev HMR re-runs init
-	g.__appPurgeTimer = setInterval(purge, 60 * 60 * 1000);
+	g.__appPurgeTimer = setInterval(hourly, 60 * 60 * 1000);
 	g.__appPurgeTimer.unref?.();
 	// Digests and resurface reminders (in-process, every APP_NOTIFY_TICK_MS; single instance only).
 	startScheduler();

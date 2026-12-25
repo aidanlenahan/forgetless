@@ -138,6 +138,7 @@ All settings come from environment variables (see [`.env.example`](.env.example)
 | `APP_IMAGE` | `forgetless:local` | Compose only: image to run. Set it to a published image to skip building. |
 | `APP_AUTH_SECRET` | insecure dev value | Secret for signing sessions. **Set it in production**, using at least 32 random characters (`openssl rand -base64 32`). |
 | `APP_DB_PATH` | `./data/app.db` (Docker: `/data/app.db`) | SQLite database file. Migrations run automatically on startup. |
+| `APP_BACKUP_KEEP` | `7` | Daily snapshots to keep in the data folder's `backups/`. `0` turns them off. |
 | `APP_ALLOW_SIGNUP` | `true` | Allows new accounts (email, Google and GitHub). Set it to `false` on a public demo instance. An admin can change it on the admin page. |
 | `APP_ADMIN_EMAILS` | _(empty)_ | Comma-separated emails of accounts that can open the [admin page](#admin-page). |
 | `APP_DEMO_ENABLED` | `true` | Shows **Try the demo** (guest accounts that are wiped after 24 h). |
@@ -333,6 +334,9 @@ docker compose exec -u node app npm run admin -- reset-password me@example.com '
 Everything lives in one SQLite file (`./data/app.db` with Docker Compose).
 
 - **Per user:** go to **Settings → Export** to download JSON (full fidelity, re-importable) and per-category CSV.
+- **Whole instance, automatic:** once a day (UTC) the app writes a consistent snapshot to `data/backups/app-YYYY-MM-DD.db`
+  and keeps the newest 7. Change that with `APP_BACKUP_KEEP` (`0` turns it off). These sit on the same disk, so
+  copy them elsewhere to survive a disk failure.
 - **Whole instance, simple:** stop the container and copy `data/app.db`.
 - **Whole instance, while running:** take a consistent snapshot with SQLite's `VACUUM INTO`:
   ```sh

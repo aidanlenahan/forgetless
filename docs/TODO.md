@@ -39,9 +39,10 @@ Tracks PRD progress. `[x]` done · `[~]` partial · `[ ]` not started.
 - [ ] Better Auth uses scrypt for passwords (PRD said Argon2id); fine for now, revisit if desired.
 - [x] `APP_ORIGIN` is applied at runtime by `server.js`, so one published image works at any URL.
 - [x] Image published to GHCR (and Docker Hub when configured) by `.github/workflows/publish.yml`.
-- [ ] Phase 2: nightly backups. Open Library and the share target are done (see below). Priority and the admin page are done.
+- [x] Phase 2: Open Library, share target and nightly backups are done (see below). Priority and the admin page are done.
 
 ## Phase 2: Get data in
+- [x] Nightly backups: `src/lib/server/backup.ts`, `VACUUM INTO` once a day, newest `APP_BACKUP_KEEP` kept.
 - [x] Share target: manifest `share_target` → `/share` → quick capture (`src/lib/shared/share.ts`). Not yet tried on a
   real Android phone.
 - [x] Books provider (`openlibrary`): `src/lib/server/providers/openlibrary.ts`. One hit per work, cover, author
